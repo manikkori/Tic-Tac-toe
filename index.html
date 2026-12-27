@@ -1,17 +1,319 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Tic Tac Toe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tic-Tac-Toe — Tactical Edition</title>
+  <meta name="description" content="A modern, tactile Tic-Tac-Toe game featuring Classic, Vanishing (Infinite), Ultimate 9x9, and Power-Up modes, an unbeatable Minimax AI with move hints, Blitz timer, sound effects, and step-by-step match replay." />
+  <meta name="theme-color" content="#F3EFE7" id="meta-theme-color" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E1C1A'/%3E%3Cpath d='M16 16l16 16M32 16L16 32' stroke='%23D94A38' stroke-width='5.5' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='43' r='8.5' fill='none' stroke='%234CA9C4' stroke-width='5'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/style.css" />
 </head>
 <body>
-  <h1>Tic Tac Toe</h1>
-  <div class="status" id="status">Player X's Turn</div>
-  <div class="board" id="board"></div>
-  <button onclick="restartGame()">🔄 Restart Game</button>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22">
+            <path d="M5 5l10 10M15 5L5 15" stroke="var(--x-color)" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="22.5" cy="22.5" r="5" fill="none" stroke="var(--o-color)" stroke-width="3"/>
+          </svg>
+        </span>
+        <h1>Tic-Tac-Toe</h1>
+      </div>
+
+      <div class="icon-actions" role="toolbar" aria-label="Game controls">
+        <button class="icon-btn" id="btn-hint" type="button" title="Toggle AI Hint (H)" aria-label="Toggle AI Move Hint" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18h6"/><path d="M10 22h4"/>
+            <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-stats" type="button" title="Stats & Match History" aria-label="Open Stats and Match History">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-rules" type="button" title="How to Play" aria-label="Open How to Play guide">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-sound" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound" aria-pressed="true">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-theme" type="button" title="Switch Theme (T)" aria-label="Switch color theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-container">
+      <!-- Mode Switcher -->
+      <nav class="mode-switcher" aria-label="Game modes" id="mode-switcher">
+        <div class="mode-pill" id="mode-pill" aria-hidden="true"></div>
+        <button class="mode-tab active" data-mode="classic" id="mode-classic" type="button">Classic</button>
+        <button class="mode-tab" data-mode="vanishing" id="mode-vanishing" type="button">Vanishing</button>
+        <button class="mode-tab" data-mode="ultimate" id="mode-ultimate" type="button">Ultimate</button>
+        <button class="mode-tab" data-mode="power" id="mode-power" type="button">Power</button>
+      </nav>
+      <p class="mode-tagline" id="mode-tagline">Three in a row wins. Outsmart the opponent or test yourself against Master AI.</p>
+
+      <!-- Opponent & Match Settings Strip -->
+      <div class="config-bar" role="group" aria-label="Match settings">
+        <div class="seg-group" id="opponent-toggle" role="group" aria-label="Opponent type">
+          <button class="seg-btn active" data-opponent="ai" id="opp-ai" type="button">vs AI</button>
+          <button class="seg-btn" data-opponent="pvp" id="opp-pvp" type="button">2 Players</button>
+        </div>
+
+        <div class="seg-group" id="difficulty-toggle" role="group" aria-label="AI difficulty">
+          <button class="seg-btn" data-diff="easy" id="diff-easy" type="button">Easy</button>
+          <button class="seg-btn" data-diff="medium" id="diff-medium" type="button">Sharp</button>
+          <button class="seg-btn active" data-diff="hard" id="diff-hard" type="button">Master</button>
+        </div>
+
+        <button class="chip-btn" id="btn-blitz" type="button" title="Toggle 5-second turn clock" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/>
+          </svg>
+          <span id="blitz-label">Blitz: Off</span>
+        </button>
+      </div>
+
+      <!-- Scoreboard & Active Turn Indicator -->
+      <section class="scoreboard" aria-label="Scoreboard">
+        <div class="player-card is-x active" id="card-x">
+          <div class="player-meta">
+            <span class="player-symbol" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+            </span>
+            <span class="player-name" id="name-x">You</span>
+          </div>
+          <span class="player-score" id="score-x">0</span>
+          <div class="turn-timer" aria-hidden="true"><div class="turn-timer-fill" id="timer-x"></div></div>
+        </div>
+
+        <div class="score-center">
+          <div class="status-text" id="status" role="status" aria-live="polite">Your Turn</div>
+          <div class="draw-count" id="draw-count">Draws · 0</div>
+        </div>
+
+        <div class="player-card is-o" id="card-o">
+          <div class="player-meta">
+            <span class="player-symbol" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+            </span>
+            <span class="player-name" id="name-o">Master AI</span>
+          </div>
+          <span class="player-score" id="score-o">0</span>
+          <div class="turn-timer" aria-hidden="true"><div class="turn-timer-fill" id="timer-o"></div></div>
+        </div>
+      </section>
+
+      <!-- Power-Up Dock (Only visible in Power Mode) -->
+      <div class="power-dock" id="power-dock" hidden>
+        <div class="power-dock-inner">
+          <button class="power-btn" id="btn-power-blast" type="button" data-power="blast">
+            <span class="power-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+              </svg>
+            </span>
+            <span class="power-label">Blast</span>
+            <span class="power-count" id="power-blast-count">1</span>
+          </button>
+
+          <button class="power-btn" id="btn-power-lock" type="button" data-power="lock">
+            <span class="power-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <span class="power-label">Lock</span>
+            <span class="power-count" id="power-lock-count">1</span>
+          </button>
+
+          <span class="power-prompt" id="power-prompt">Use once per round</span>
+        </div>
+      </div>
+
+      <!-- Board Stage -->
+      <div class="board-stage" id="board-stage">
+        <div class="board-frame" id="board-frame">
+          <div class="board" id="board" role="grid" aria-label="Tic-Tac-Toe game board"></div>
+          <svg class="win-line-svg" id="win-line-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <!-- Replay Transport Bar (shown during replay) -->
+      <div class="replay-bar" id="replay-bar" hidden>
+        <button class="replay-btn" id="replay-prev" type="button" aria-label="Previous move" title="Previous move">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="replay-btn primary" id="replay-play" type="button" aria-label="Play or pause replay" title="Play / Pause">
+          <svg class="icon-play" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="replay-btn" id="replay-next" type="button" aria-label="Next move" title="Next move">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <span class="replay-step" id="replay-step">Move 0 / 0</span>
+        <button class="replay-exit" id="replay-exit" type="button">Exit</button>
+      </div>
+
+      <!-- Bottom Action Controls -->
+      <div class="action-bar" id="action-bar">
+        <button class="action-btn secondary" id="btn-undo" type="button" disabled title="Undo last move (U)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+          </svg>
+          <span>Undo</span>
+        </button>
+
+        <button class="action-btn primary" id="btn-restart" type="button" title="Start a new round (R)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          <span>New Round</span>
+        </button>
+
+        <button class="action-btn secondary" id="btn-replay" type="button" disabled title="Watch step-by-step replay">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span>Replay</span>
+        </button>
+      </div>
+
+      <p class="kbd-hint" aria-hidden="true">
+        <span><kbd>1</kbd>–<kbd>9</kbd> place</span>
+        <span><kbd>U</kbd> undo</span>
+        <span><kbd>H</kbd> hint</span>
+        <span><kbd>R</kbd> restart</span>
+      </p>
+    </main>
+  </div>
+
+  <!-- Stats & History Modal -->
+  <div class="modal-backdrop" id="modal-stats" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-stats-title">
+      <div class="modal-header">
+        <h2 id="modal-stats-title">Stats &amp; History</h2>
+        <button class="icon-btn modal-close" data-close="modal-stats" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="stats-modal-body">
+        <div class="stats-mode-tabs" id="stats-mode-tabs">
+          <button class="seg-btn active" data-stats-mode="classic" type="button">Classic</button>
+          <button class="seg-btn" data-stats-mode="vanishing" type="button">Vanishing</button>
+          <button class="seg-btn" data-stats-mode="ultimate" type="button">Ultimate</button>
+          <button class="seg-btn" data-stats-mode="power" type="button">Power</button>
+        </div>
+
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-tile"><span class="stat-value" id="stat-wins">0</span><span class="stat-label">X Wins</span></div>
+          <div class="stat-tile"><span class="stat-value" id="stat-losses">0</span><span class="stat-label">O Wins</span></div>
+          <div class="stat-tile"><span class="stat-value" id="stat-draws">0</span><span class="stat-label">Draws</span></div>
+          <div class="stat-tile"><span class="stat-value" id="stat-streak">0</span><span class="stat-label">Best Streak</span></div>
+        </div>
+
+        <div class="winrate-wrap">
+          <div class="winrate-label">
+            <span>X Win Rate</span>
+            <span class="winrate-pct" id="stat-winrate">0%</span>
+          </div>
+          <div class="winrate-bar">
+            <div class="winrate-fill x" id="bar-x" style="width:0%"></div>
+            <div class="winrate-fill d" id="bar-d" style="width:0%"></div>
+            <div class="winrate-fill o" id="bar-o" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="history-section">
+          <h3>Recent Matches</h3>
+          <div class="history-list" id="history-list">
+            <p class="empty-note">Finish a round to see it saved here with full replay.</p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="text-danger-btn" id="btn-reset-stats" type="button">Reset all saved stats</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div class="modal-backdrop" id="modal-rules" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-rules-title">
+      <div class="modal-header">
+        <h2 id="modal-rules-title">Game Modes</h2>
+        <button class="icon-btn modal-close" data-close="modal-rules" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body rules-list">
+        <div class="rule-item">
+          <h3>Classic</h3>
+          <p>Pure 3×3 Tic-Tac-Toe. Master AI uses exact Alpha-Beta Minimax — unbeatable, only drawable with optimal play.</p>
+        </div>
+        <div class="rule-item">
+          <h3>Vanishing</h3>
+          <p>Each player can hold at most <strong>3 marks</strong> at once. When you place a 4th mark, your oldest mark (highlighted with a dashed ring and dot) vanishes. No draws — pure mind games.</p>
+        </div>
+        <div class="rule-item">
+          <h3>Ultimate</h3>
+          <p>A 3×3 grid of mini-boards. The cell you pick sends your opponent to the matching mini-board. If that board is already won or full, they can play anywhere. Win 3 mini-boards in a row to claim the match.</p>
+        </div>
+        <div class="rule-item">
+          <h3>Power</h3>
+          <p>Classic 3×3 with tactical twists. Each player gets one <strong>Blast</strong> (remove an opponent's mark) and one <strong>Lock</strong> (seal an empty square for one opponent turn). You can either use a power-up <em>or</em> place a mark each turn.</p>
+        </div>
+        <div class="rule-item">
+          <h3>Extras</h3>
+          <p>Press <strong>Hint</strong> (lightbulb or <code>H</code>) to see AI move evaluations live. Turn on <strong>Blitz</strong> for a 5-second turn clock, or hit <strong>Replay</strong> after any game to step through every move.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="./assets/audio.js"></script>
+  <script src="./assets/ai.js"></script>
   <script src="./assets/script.js"></script>
 </body>
 </html>
